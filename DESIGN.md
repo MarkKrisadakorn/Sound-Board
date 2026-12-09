@@ -32,7 +32,7 @@
 1. **Python สร้างอุปกรณ์ไมค์เองไม่ได้** (ต้องเป็น kernel driver) → ใช้ **VB-CABLE** (VB-Audio Virtual Cable, ฟรีสำหรับใช้ส่วนตัว)
    - โปรแกรมส่งเสียงออกไปที่ playback device `CABLE Input (VB-Audio Virtual Cable)`
    - ใน Discord / Zoom / OBS / เกม ผู้ใช้เลือก Input device = `CABLE Output (VB-Audio Virtual Cable)`
-   - **ห้าม bundle ตัวติดตั้ง VB-CABLE ไปกับ installer** (license ไม่อนุญาต redistribute) → installer และแอปตรวจว่ามีหรือยัง ถ้าไม่มีให้แสดงคำเตือน + ปุ่มเปิดหน้า https://vb-audio.com/Cable/
+   - **ห้าม bundle ตัวติดตั้ง VB-CABLE ไปกับ installer** (license ไม่อนุญาต redistribute) → ถ้ายังไม่มี installer จะ **ดาวน์โหลด driver pack ทางการจาก vb-audio.com ตอนติดตั้ง** (ตรวจลายเซ็นดิจิทัลของ VB-Audio ก่อนรัน) แล้วเปิดตัวติดตั้ง VB-CABLE ด้วยสิทธิ์ admin ให้ผู้ใช้กด Install Driver; ถ้าล้มเหลว แอปยังแจ้งเตือน + ปุ่มเปิดหน้า https://vb-audio.com/Cable/
 2. เพราะไมค์ในแอปปลายทางกลายเป็น CABLE Output → **ต้องผสมเสียงไมค์จริงเข้าไปด้วย** ไม่งั้นคนอื่นไม่ได้ยินเราพูด (สวิตช์ "ผสมเสียงพูดจริง")
 3. **ปัญหาเสียงวน (feedback/echo)**: ถ้าเปิด "ส่งเสียงจากหูฟังเข้าไมค์" ระหว่างคุย Discord เสียงเพื่อนที่ออกหูฟังจะถูกส่งกลับไปหาเพื่อน และถ้าเปิด monitor ซาวด์ไว้ ซาวด์จะเข้าไมค์ซ้ำ 2 รอบ
    - กฎ: เมื่อเปิด `loopback_to_mic` → **ปิด `monitor_sfx` อัตโนมัติ** และแสดง banner เตือน (เปิดกลับได้เองถ้าผู้ใช้ต้องการ)
@@ -275,7 +275,7 @@ SoundBoard/
 
 `installer.iss`:
 - ติดตั้งไป `{autopf}\SoundBoard`, Start Menu shortcut, Desktop shortcut (option), uninstaller
-- ตรวจ VB-CABLE (เช็กชื่ออุปกรณ์ผ่าน registry `HKLM\SOFTWARE\...\MMDevices\Audio\Render` หรือให้แอปตรวจตอนเปิดครั้งแรก) → ถ้าไม่พบ แสดงหน้าแจ้ง + checkbox "เปิดหน้าดาวน์โหลด VB-CABLE"
+- ตรวจ VB-CABLE (เช็กชื่ออุปกรณ์ผ่าน registry `HKLM\SOFTWARE\...\MMDevices\Audio\Render`) → ถ้าไม่พบ มี task "ติดตั้ง VB-CABLE" (ติ๊กไว้) ที่ดาวน์โหลด `VBCABLE_Driver_Pack46.zip` (สำรอง Pack45) จาก vb-audio.com, แตกไฟล์, ตรวจ Authenticode (signer "BUREL VINCENT") แล้วรัน `VBCABLE_Setup_x64.exe` แบบ runas และแนะนำให้รีสตาร์ท · โหมด `/SILENT` (อัพเดทในแอป) ข้ามขั้นนี้
 - ไม่ต้องขอสิทธิ์ admin ถ้าติดตั้งแบบ per-user (`PrivilegesRequired=lowest`, `{localappdata}\Programs`)
 
 ---

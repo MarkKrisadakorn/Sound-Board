@@ -4,9 +4,14 @@
 
 สเปกทั้งหมดอยู่ใน [DESIGN.md](DESIGN.md) · mockup อยู่ใน [design/](design/)
 
+## ดาวน์โหลด
+ไปที่ [Releases](https://github.com/MarkKrisadakorn/Sound-Board/releases/latest) → ดาวน์โหลด **SoundBoard-Setup.exe** → ดับเบิลคลิกติดตั้ง
+ตัวติดตั้งลงทุกอย่างให้ (ตัวโปรแกรม + ไมค์เสมือน VB-CABLE) ไม่ต้องลง Python หรือโปรแกรมอื่นเพิ่ม
+
 ## สิ่งที่ต้องมี
 - Windows 11 (64-bit)
-- **VB-CABLE** (ฟรี) จาก https://vb-audio.com/Cable/ — ติดตั้งแล้วรีสตาร์ทเครื่อง
+- **VB-CABLE** (ไมค์เสมือน ฟรี) — ตัวติดตั้ง `SoundBoard-Setup.exe` ดาวน์โหลดจาก vb-audio.com และติดตั้งให้อัตโนมัติ
+  (กด “Yes” ที่หน้าต่างขอสิทธิ์ แล้วกด “Install Driver” จากนั้นรีสตาร์ทเครื่อง)
   ในแอปปลายทาง (Discord / Zoom / OBS / เกม) ให้เลือกไมค์เป็น `CABLE Output`
   (ไม่มี VB-CABLE ก็ยังเล่นซาวด์ออกหูฟังและอัดเสียงได้)
 
