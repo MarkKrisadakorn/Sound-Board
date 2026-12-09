@@ -104,6 +104,7 @@ QFrame#SoundPad[broken="true"] {{ background: {panel2}; }}
 QLabel#PadTag {{ font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9px; background: {panel2}; color: {muted}; }}
 QLabel#PadTag[rec="true"] {{ background: {recSoft}; color: {rec}; }}
 QLabel#PadKey {{ font-family: "{mono}"; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid {border}; color: {muted}; }}
+QLabel#PadVol {{ font-family: "{mono}"; font-size: 11px; padding: 1px 6px; border-radius: 5px; background: {accentSoft}; color: {accent}; }}
 QLabel#PadName {{ font-size: 15px; font-weight: 600; }}
 QFrame#SoundPad[broken="true"] QLabel#PadName {{ color: {muted}; }}
 QLabel#PadDur {{ font-family: "{mono}"; font-size: 12px; color: {muted}; }}

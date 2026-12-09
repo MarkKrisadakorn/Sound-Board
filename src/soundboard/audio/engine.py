@@ -136,12 +136,17 @@ class AudioEngine:
         self.gains[key] = float(value)
 
     # ------------------------------------------------------------------ playback
-    def play(self, sound_id: str, path: str | Path) -> None:
-        """Start a pad. Raises on decode errors. Pressing a playing pad stops it."""
+    def play(self, sound_id: str, path: str | Path, gain: float = 1.0) -> None:
+        """Start a pad. Raises on decode errors. Pressing a playing pad stops it.
+
+        gain is the per-sound volume; it is applied here (one scaled copy on the
+        caller's thread) so the audio callbacks stay allocation-free."""
         if self.is_playing(sound_id):
             self.stop(sound_id)
             return
         data = self.cache.get(path)
+        if abs(gain - 1.0) > 1e-6:
+            data = np.multiply(data, np.float32(max(gain, 0.0)), dtype=np.float32)
         if self.single_mode:
             self.stop_all()
         self._add(Voice(sound_id, data, KIND_PAD, (SINK_CABLE, SINK_MONITOR)))

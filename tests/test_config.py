@@ -53,3 +53,21 @@ def test_hotkeys():
     assert not c.apply_default_hotkeys(names)  # explicit unbind is respected
     c.rename_hotkey("s12.wav", "new.wav")
     assert c.hotkeys["new.wav"] == "F1" and "s12.wav" not in c.hotkeys
+
+
+def test_volumes(tmp_path):
+    c = Config()
+    assert c.volume("a.wav") == 1.0
+    c.set_volume("a.wav", 1.5)
+    c.set_volume("b.wav", 9.0)  # clamped to 200%
+    c.set_volume("c.wav", 1.0)  # default is not stored
+    assert c.volumes == {"a.wav": 1.5, "b.wav": 2.0}
+    c.rename_hotkey("a.wav", "เสียงใหม่.wav")
+    assert c.volume("เสียงใหม่.wav") == 1.5 and "a.wav" not in c.volumes
+    c.forget_sound("b.wav")
+    assert "b.wav" not in c.volumes
+    p = tmp_path / "c.json"
+    c.save(p)
+    assert Config.load(p).volume("เสียงใหม่.wav") == 1.5
+    p.write_text('{"volumes": {"x.wav": "loud", "y.wav": -1, "z.wav": 0.5, "t.wav": true}}', encoding="utf-8")
+    assert Config.load(p).volumes == {"y.wav": 0.0, "z.wav": 0.5}

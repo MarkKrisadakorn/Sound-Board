@@ -52,8 +52,12 @@ class SoundPad(QFrame):
         top.setSpacing(8)
         self.tag = QLabel(objectName="PadTag")
         self.key = QLabel(objectName="PadKey")
+        self.vol = QLabel(objectName="PadVol")
+        self.vol.setToolTip("ระดับเสียงของเสียงนี้ (คลิกขวา → ปรับระดับเสียง)")
+        self.vol.hide()
         top.addWidget(self.tag)
         top.addStretch(1)
+        top.addWidget(self.vol)
         top.addWidget(self.key)
         lay.addLayout(top)
 
@@ -98,6 +102,11 @@ class SoundPad(QFrame):
         self.setToolTip(f"ไฟล์เสียหายหรือไม่รองรับ:\n{item.error}" if not item.ok else item.file_name)
         theme.repolish(self)
         self._update_play_icon()
+
+    def set_volume(self, gain: float) -> None:
+        pct = round(gain * 100)
+        self.vol.setText(f"{pct}%")
+        self.vol.setVisible(pct != 100)
 
     def set_hotkey(self, key: str) -> None:
         self.key.setText(key or "—")

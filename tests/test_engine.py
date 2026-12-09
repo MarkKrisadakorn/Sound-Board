@@ -92,3 +92,16 @@ def test_recorder(tmp_path):
         if fmt != "mp3":
             assert abs(sf.info(str(path)).duration - 0.5) < 0.05
     assert not list(tmp_path.glob(".*"))
+
+
+def test_per_sound_gain(tmp_path):
+    import soundfile as sf
+    p = tmp_path / "a.wav"
+    sf.write(str(p), np.full((4800, 2), 0.25, np.float32), 48000)
+    e = make_engine()
+    e.gains.update(sfx=1.0)
+    e.play("a", p, gain=1.6)
+    out = np.zeros((480, 2), np.float32)
+    e._cable_cb(out, 480, None, None)
+    assert np.allclose(out, 0.4)
+    assert np.allclose(e.cache.get(p)[:10], 0.25)  # cached audio is not modified

@@ -10,6 +10,7 @@ from typing import Any
 
 CONFIG_VERSION = 1
 STOP_ALL_KEY = "__stop_all__"
+MAX_VOLUME = 2.0  # per-sound volume range 0..200%
 
 
 def default_config_path() -> Path:
@@ -50,6 +51,7 @@ class Config:
     playback_mode: str = "multi"  # "multi" | "single"
     record_format: str = "wav"  # "wav" | "mp3" | "ogg"
     hotkeys: dict[str, str] = field(default_factory=_default_hotkeys)
+    volumes: dict[str, float] = field(default_factory=dict)  # file name -> per-sound gain (1.0 = 100%)
     global_hotkeys: bool = True
     start_with_windows: bool = False
     minimize_to_tray: bool = True
@@ -106,6 +108,11 @@ class Config:
             self.gains[k] = float(min(max(self.gains[k], 0.0), 2.0))
         if STOP_ALL_KEY not in self.hotkeys:
             self.hotkeys[STOP_ALL_KEY] = "Esc"
+        self.volumes = {
+            str(k): float(min(max(v, 0.0), MAX_VOLUME))
+            for k, v in self.volumes.items()
+            if isinstance(v, (int, float)) and not isinstance(v, bool)
+        }
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -138,6 +145,23 @@ class Config:
     def rename_hotkey(self, old_name: str, new_name: str) -> None:
         if old_name in self.hotkeys:
             self.hotkeys[new_name] = self.hotkeys.pop(old_name)
+        if old_name in self.volumes:
+            self.volumes[new_name] = self.volumes.pop(old_name)
+
+    def forget_sound(self, file_name: str) -> None:
+        self.hotkeys.pop(file_name, None)
+        self.volumes.pop(file_name, None)
+
+    # ---- per-sound volume --------------------------------------------
+    def volume(self, file_name: str) -> float:
+        return self.volumes.get(file_name, 1.0)
+
+    def set_volume(self, file_name: str, gain: float) -> None:
+        gain = float(min(max(gain, 0.0), MAX_VOLUME))
+        if abs(gain - 1.0) < 1e-6:
+            self.volumes.pop(file_name, None)  # 100% is the default: keep config tidy
+        else:
+            self.volumes[file_name] = gain
 
     def assign_hotkey(self, file_name: str, key: str) -> None:
         """Bind key to file_name. An empty key marks the file as explicitly unbound

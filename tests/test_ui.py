@@ -124,3 +124,28 @@ def test_hotkey_parse(app):
     assert vk_to_name(0x41) == ("A", False)
     assert vk_to_name(0x61) == ("1", True)
     assert vk_to_name(0x1B) == ("Esc", False)
+
+
+def test_volume_dialog_and_persist(window, monkeypatch):
+    from PySide6.QtWidgets import QDialog
+    from soundboard.ui import volume_dialog
+    item = window.item("Airhorn.wav")  # sine with peak 0.5
+    dlg = volume_dialog.VolumeDialog(item, window.cfg.volume(item.file_name), window.engine, window)
+    assert dlg.gain() == 1.0
+    dlg.slider.setValue(150)
+    assert dlg.gain() == 1.5 and "150%" in dlg.value.text()
+    assert "แตก" not in dlg.hint.text()  # 0.5 * 1.5 stays below 0 dBFS
+    dlg._auto()  # peak -> -1 dBFS: 0.891 / 0.5 = 178 %
+    assert dlg.slider.value() == 178
+    dlg.close()
+
+    def fake_exec(self):
+        self.slider.setValue(130)
+        return QDialog.Accepted
+    monkeypatch.setattr(volume_dialog.VolumeDialog, "exec", fake_exec)
+    window.set_volume(item)
+    assert window.cfg.volume("Airhorn.wav") == 1.3
+    from soundboard.config import Config
+    assert Config.load().volume("Airhorn.wav") == 1.3  # saved to disk
+    pad = window.pads["Airhorn.wav"]
+    assert pad.vol.text() == "130%" and not pad.vol.isHidden()

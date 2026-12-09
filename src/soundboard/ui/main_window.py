@@ -393,6 +393,7 @@ class MainWindow(QMainWindow):
                 self.pads[item.file_name] = pad
             else:
                 pad.set_item(item, key)
+            pad.set_volume(self.cfg.volume(item.file_name))
         self.section_title.setText(
             f'เสียงในโฟลเดอร์ <span style="color:{theme.manager().t["muted"]}; font-weight:400">'
             f"· {len(self.items)} ไฟล์ (wav, mp3, ogg, flac)</span>"
@@ -446,7 +447,7 @@ class MainWindow(QMainWindow):
         if item is None or not item.ok:
             return
         try:
-            self.engine.play(file_name, item.path)
+            self.engine.play(file_name, item.path, self.cfg.volume(file_name))
         except Exception as exc:
             item.error = str(exc) or "เปิดไฟล์ไม่ได้"
             self.pads[file_name].set_item(item, self.cfg.hotkeys.get(file_name, ""))
@@ -567,6 +568,8 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         a_rename = menu.addAction("เปลี่ยนชื่อ…")
         a_key = menu.addAction("ตั้งปุ่มลัด…")
+        a_vol = menu.addAction(f"ปรับระดับเสียง… ({round(self.cfg.volume(file_name) * 100)}%)")
+        a_vol.setEnabled(item.ok)
         a_trim = menu.addAction("ตัดเสียง…")
         a_trim.setEnabled(item.ok)
         a_open = menu.addAction("เปิดใน Explorer")
@@ -575,6 +578,8 @@ class MainWindow(QMainWindow):
         act = menu.exec(pos)
         if act is a_rename:
             self.rename(item)
+        elif act is a_vol:
+            self.set_volume(item)
         elif act is a_key:
             self.set_hotkey(item)
         elif act is a_trim:
@@ -607,6 +612,23 @@ class MainWindow(QMainWindow):
         self.cache.invalidate(item.path)
         self.refresh()
 
+    def set_volume(self, item: SoundItem) -> None:
+        from .volume_dialog import VolumeDialog
+
+        dlg = VolumeDialog(item, self.cfg.volume(item.file_name), self.engine, self)
+        self.hotkeys.paused = True
+        try:
+            ok = dlg.exec() == QDialog.Accepted
+        finally:
+            self.hotkeys.paused = False
+            self.engine.stop(item.file_name)
+        if ok:
+            self.cfg.set_volume(item.file_name, dlg.gain())
+            self.cfg.save()
+            pad = self.pads.get(item.file_name)
+            if pad is not None:
+                pad.set_volume(self.cfg.volume(item.file_name))
+
     def set_hotkey(self, item: SoundItem) -> None:
         self.hotkeys.paused = True
         try:
@@ -635,7 +657,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "ลบไม่ได้", "ไม่สามารถย้ายไฟล์ไปถังขยะได้ (ไฟล์อาจถูกใช้งานอยู่)")
             return
         self.cache.invalidate(item.path)
-        self.cfg.hotkeys.pop(item.file_name, None)
+        self.cfg.forget_sound(item.file_name)
         self.cfg.save()
         self.refresh()
 
