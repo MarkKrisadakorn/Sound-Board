@@ -93,6 +93,7 @@ QPushButton#SmallButton:hover, QPushButton#HeaderButton:hover, QPushButton#Ghost
 QPushButton#HeaderButton {{ background: {panel2}; border: 1px solid {border}; border-radius: {r_button}px; padding: 0 14px; font-weight: 500; min-height: 38px; }}
 QPushButton#IconButton {{ background: {panel2}; border: 1px solid {border}; border-radius: {r_button}px; min-width: 38px; max-width: 38px; min-height: 38px; max-height: 38px; padding: 0; }}
 QPushButton#IconButton:hover {{ border-color: {muted}; }}
+QPushButton#IconButton[badge="true"] {{ background: {accentSoft}; border-color: {accent}; }}
 
 /* sound grid */
 QLabel#SectionTitle {{ font-size: 16px; font-weight: 600; }}
@@ -170,6 +171,9 @@ QScrollBar::handle:horizontal {{ background: {border}; border-radius: 5px; min-w
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; border: 0; width: 0; height: 0; }}
 QMessageBox, QInputDialog {{ background: {panel}; }}
 QMessageBox QLabel {{ font-size: 13px; }}
+QProgressBar {{ background: {panel2}; border: 1px solid {border}; border-radius: 9px; text-align: center; font-size: 11px; }}
+QProgressBar::chunk {{ background: {accent}; border-radius: 8px; }}
+QTextBrowser#Notes {{ background: {panel}; border: 1px solid {border}; border-radius: {r_input}px; padding: 8px; }}
 """
 
 

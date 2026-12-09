@@ -3,13 +3,16 @@
 ; we only detect it and offer to open the download page.
 
 #define AppName "SoundBoard"
-#define AppVersion "1.0.0"
+#ifndef AppVersion
+  #define AppVersion "1.0.0"
+#endif
 #define AppExe "SoundBoard.exe"
 
 [Setup]
 AppId={{6C3B7B0E-5D0B-4E7A-9C8F-2F4E5B1A9D21}
 AppName={#AppName}
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher={#AppName}
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
@@ -51,6 +54,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [Run]
 Filename: "https://vb-audio.com/Cable/"; Description: "{cm:OpenCable}"; Flags: postinstall shellexec skipifsilent; Check: not VBCableInstalled
 Filename: "{app}\{#AppExe}"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent
+; in-app updates run the installer with /SILENT: relaunch the app automatically afterwards
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 Filename: "{sys}\reg.exe"; Parameters: "delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SoundBoard /f"; Flags: runhidden; RunOnceId: "RemoveAutostart"

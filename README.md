@@ -29,6 +29,17 @@ powershell -ExecutionPolicy Bypass -File build\build.ps1
 ```
 ผลลัพธ์: `dist\SoundBoard\SoundBoard.exe` และ `dist\SoundBoard-Setup.exe` (ติดตั้งแบบ per-user ไม่ต้องใช้สิทธิ์ admin)
 
+## อัพเดทโปรแกรม
+ปุ่ม **ตรวจหาอัพเดท** (ไอคอนลูกศรลง ข้างปุ่มเฟือง) ตรวจเวอร์ชันล่าสุดจาก GitHub Releases ของ repo นี้
+ถ้ามีเวอร์ชันใหม่ ปุ่มจะเป็นสีส้ม → กด **อัพเดทเลย** โปรแกรมจะดาวน์โหลด `SoundBoard-Setup.exe` (ตรวจ SHA-256),
+ติดตั้งทับ แล้วเปิดใหม่เอง (ค่าตั้งและไฟล์เสียงยังอยู่ครบ) · ปิดการตรวจอัตโนมัติตอนเปิดโปรแกรมได้ในหน้าตั้งค่า
+
+**ออกเวอร์ชันใหม่ (สำหรับผู้พัฒนา):**
+1. แก้เลขเวอร์ชันใน `src/soundboard/__init__.py` เช่น `__version__ = "1.0.1"` แล้ว commit
+2. `git tag v1.0.1` และ `git push origin main --tags`
+3. GitHub Actions (`.github/workflows/release.yml`) จะ build ตัวติดตั้งและสร้าง Release ให้อัตโนมัติ —
+   เครื่องที่ติดตั้งไว้จะเห็นอัพเดททันที
+
 ## การใช้งานย่อ
 | ทำอะไร | วิธี |
 |---|---|

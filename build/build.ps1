@@ -30,6 +30,10 @@ if (-not $iscc) {
     Write-Host "App folder is ready: dist\SoundBoard\SoundBoard.exe"
     exit 0
 }
-& $iscc build\installer.iss
+$version = (python -c "import sys; sys.path.insert(0, 'src'); import soundboard; print(soundboard.__version__)").Trim()
+& $iscc "/DAppVersion=$version" build\installer.iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
-Write-Host "Done: dist\SoundBoard-Setup.exe"
+# checksum used by the in-app updater to verify the download
+$hash = (Get-FileHash dist\SoundBoard-Setup.exe -Algorithm SHA256).Hash.ToLower()
+Set-Content -Path dist\SoundBoard-Setup.exe.sha256 -Value "$hash  SoundBoard-Setup.exe" -Encoding ascii -NoNewline
+Write-Host "Done: dist\SoundBoard-Setup.exe (version $version)"

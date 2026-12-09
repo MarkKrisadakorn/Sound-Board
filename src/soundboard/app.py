@@ -119,6 +119,13 @@ def main(argv: list[str] | None = None) -> int:
                 report["decode"] = "ok"
             except Exception as exc:
                 report["decode"] = repr(exc)
+            try:
+                from . import updater
+
+                rel = updater.fetch_latest()
+                report["update_check"] = rel.version if rel else "no releases"
+            except Exception as exc:
+                report["update_check"] = repr(exc)
             with open(selftest, "w", encoding="utf-8") as fh:
                 json.dump(report, fh, ensure_ascii=False, indent=1)
             win.quit()

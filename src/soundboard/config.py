@@ -53,6 +53,7 @@ class Config:
     global_hotkeys: bool = True
     start_with_windows: bool = False
     minimize_to_tray: bool = True
+    check_updates: bool = True
     window: dict[str, int] = field(default_factory=_default_window)
     first_run_done: bool = False
     version: int = CONFIG_VERSION

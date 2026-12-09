@@ -154,6 +154,14 @@ class MainWindow(QMainWindow):
         self._hint_timer.start()
         self.record_panel.update_hint(cfg.record_format)
 
+        from .update_dialog import UpdateChecker
+
+        self._update_info = None  # newer ReleaseInfo found by the background check
+        self.update_checker = UpdateChecker(self)
+        self.update_checker.finished.connect(self._on_update_checked)
+        if cfg.check_updates:
+            QTimer.singleShot(5000, self.update_checker.start)
+
         self._setup_tray()
         theme.manager().changed.connect(self._on_theme_changed)
         self._on_theme_changed()
@@ -216,6 +224,13 @@ class MainWindow(QMainWindow):
         self.theme_btn.setToolTip("สลับธีม Light/Dark")
         self.theme_btn.clicked.connect(self._toggle_theme)
         lay.addWidget(self.theme_btn)
+
+        self.update_btn = QPushButton(objectName="IconButton")
+        self.update_btn.setCursor(Qt.PointingHandCursor)
+        self.update_btn.setToolTip("ตรวจหาอัพเดท")
+        self.update_btn.setAccessibleName("ตรวจหาอัพเดท")
+        self.update_btn.clicked.connect(self.open_update)
+        lay.addWidget(self.update_btn)
 
         gear = QPushButton(objectName="IconButton")
         gear.setCursor(Qt.PointingHandCursor)
@@ -313,6 +328,8 @@ class MainWindow(QMainWindow):
 
     def _on_theme_changed(self, *_):
         m = theme.manager()
+        self.update_btn.setIcon(theme.icon("update", m.t["accent"] if self._has_update() else m.t["text"], 18))
+        self.update_btn.setIconSize(QSize(18, 18))
         self.logo.setPixmap(theme.pixmap("wave", m.t["onAccent"], 18))
         self.folder_icon.setPixmap(theme.pixmap("folder", m.t["muted"], 16))
         self.search_icon.setPixmap(theme.pixmap("search", m.t["muted"], 15))
@@ -688,6 +705,48 @@ class MainWindow(QMainWindow):
             self.cache.invalidate(dlg.saved_path)
             self.refresh()
 
+    # ================================================================ updates
+    def _has_update(self) -> bool:
+        return getattr(self, "_update_info", None) is not None
+
+    def _on_update_checked(self, info, err: str) -> None:
+        from .. import updater
+
+        was = self._has_update()
+        if not err:  # on a network error keep whatever we knew before
+            self._update_info = info if info is not None and updater.is_newer(info.version) else None
+        has = self._has_update()
+        self.update_btn.setProperty("badge", has)
+        theme.repolish(self.update_btn)
+        self.update_btn.setToolTip(f"มีอัพเดทใหม่ {self._update_info.version} — คลิกเพื่ออัพเดท" if has
+                                   else "ตรวจหาอัพเดท")
+        self._on_theme_changed()
+        if has and not was:
+            self.tray.showMessage("SoundBoard", f"มีอัพเดทใหม่ เวอร์ชัน {self._update_info.version}",
+                                  QSystemTrayIcon.Information, 4000)
+
+    def open_update(self) -> None:
+        from .update_dialog import UpdateDialog
+
+        self.show_normal()
+        dlg = UpdateDialog(self.update_checker, self)
+        dlg.install_requested.connect(self._install_update)
+        dlg.exec()
+
+    def _install_update(self, path) -> None:
+        from .. import updater
+
+        if self.engine.is_recording("mic") or self.engine.is_recording("loop"):
+            ans = QMessageBox.question(self, "อัพเดท", "กำลังอัดเสียงอยู่ — หยุดอัด (บันทึกไฟล์) แล้วอัพเดทเลย?")
+            if ans != QMessageBox.Yes:
+                return
+        try:
+            updater.launch_installer(path)
+        except OSError as exc:
+            QMessageBox.warning(self, "อัพเดทไม่สำเร็จ", f"เปิดตัวติดตั้งไม่ได้:\n{exc}")
+            return
+        self.quit()  # closeEvent finalizes recordings and stops audio
+
     def open_settings(self) -> None:
         from .settings_dialog import SettingsDialog
 
@@ -709,6 +768,7 @@ class MainWindow(QMainWindow):
         self.cfg.playback_mode = vals["playback_mode"]
         self.cfg.global_hotkeys = vals["global_hotkeys"]
         self.cfg.minimize_to_tray = vals["minimize_to_tray"]
+        self.cfg.check_updates = vals["check_updates"]
         if vals["start_with_windows"] != self.cfg.start_with_windows:
             try:
                 autostart.set_enabled(vals["start_with_windows"])
@@ -737,12 +797,15 @@ class MainWindow(QMainWindow):
         menu = QMenu()
         a_show = QAction("แสดง SoundBoard", menu)
         a_show.triggered.connect(self.show_normal)
+        a_upd = QAction("ตรวจหาอัพเดท…", menu)
+        a_upd.triggered.connect(self.open_update)
         a_stop = QAction("หยุดทั้งหมด", menu)
         a_stop.triggered.connect(self.engine.stop_all)
         a_quit = QAction("ออกจากโปรแกรม", menu)
         a_quit.triggered.connect(self.quit)
         menu.addAction(a_show)
         menu.addAction(a_stop)
+        menu.addAction(a_upd)
         menu.addSeparator()
         menu.addAction(a_quit)
         self._tray_menu = menu

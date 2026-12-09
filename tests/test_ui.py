@@ -34,6 +34,7 @@ def window(app, tmp_path, monkeypatch):
     sf.write(str(folder / "ตบมือ.wav"), np.stack([x, x], 1), 48000)
     cfg = Config(folder=str(folder), first_run_done=True)
     cfg.global_hotkeys = False
+    cfg.check_updates = False
     cache = AudioCache()
     engine = AudioEngine(cache)
     engine.status["monitor"] = StreamStatus("ok")

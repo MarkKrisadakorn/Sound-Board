@@ -199,7 +199,9 @@ class SettingsDialog(QDialog):
         self.autostart_cb.setChecked(self.cfg.start_with_windows)
         self.tray_cb = QCheckBox("ปิดแล้วย่อไปที่ System Tray")
         self.tray_cb.setChecked(self.cfg.minimize_to_tray)
-        for cb in (self.global_cb, self.autostart_cb, self.tray_cb):
+        self.updates_cb = QCheckBox("ตรวจหาอัพเดทอัตโนมัติเมื่อเปิดโปรแกรม")
+        self.updates_cb.setChecked(self.cfg.check_updates)
+        for cb in (self.global_cb, self.autostart_cb, self.tray_cb, self.updates_cb):
             checks.addWidget(cb)
         g.addLayout(checks, 0, 2, 2, 1, Qt.AlignTop)
         return card
@@ -273,4 +275,5 @@ class SettingsDialog(QDialog):
             "global_hotkeys": self.global_cb.isChecked(),
             "start_with_windows": self.autostart_cb.isChecked(),
             "minimize_to_tray": self.tray_cb.isChecked(),
+            "check_updates": self.updates_cb.isChecked(),
         }

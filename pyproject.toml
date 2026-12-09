@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "soundboard"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Windows sound board: pads, virtual mic (VB-CABLE), loopback, recorder, trimmer"
 requires-python = ">=3.10"
 dependencies = [
@@ -14,6 +14,9 @@ dependencies = [
 
 [project.gui-scripts]
 soundboard = "soundboard.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "soundboard.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
