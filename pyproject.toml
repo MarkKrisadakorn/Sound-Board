@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soundboard"
+version = "1.0.0"
+description = "Windows sound board: pads, virtual mic (VB-CABLE), loopback, recorder, trimmer"
+requires-python = ">=3.10"
+dependencies = [
+  "PySide6>=6.7", "sounddevice>=0.5", "PyAudioWPatch>=0.2.12", "soundfile>=0.12",
+  "soxr>=0.3", "numpy>=1.26", "lameenc>=1.7", "pynput>=1.7", "watchdog>=4.0",
+]
+
+[project.gui-scripts]
+soundboard = "soundboard.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+/build/build/
+/build/dist/
+/dist/
+/build/SoundBoard/
+*.spec.bak
+.venv/
+venv/
+.vscode/
+.claude/settings.local.json

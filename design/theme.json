@@ -1,0 +1,38 @@
+{
+  "fonts": { "ui": "IBM Plex Sans Thai", "mono": "JetBrains Mono" },
+  "radius": { "card": 12, "panel": 14, "button": 10, "input": 8, "pill": 99 },
+  "dark": {
+    "bg": "#101216",
+    "panel": "#181B21",
+    "panel2": "#22262E",
+    "border": "#2D323C",
+    "text": "#F1F2F4",
+    "muted": "#9BA2AE",
+    "accent": "#FF8A3D",
+    "onAccent": "#1C0E02",
+    "accentSoft": "#33241A",
+    "live": "#2FD4A3",
+    "rec": "#E5484D",
+    "recSoft": "#3A1E22",
+    "waveOn": "#FF8A3D",
+    "waveOff": "#3F4552",
+    "selectionFill": "rgba(255,138,61,0.10)"
+  },
+  "light": {
+    "bg": "#EDEFF2",
+    "panel": "#FFFFFF",
+    "panel2": "#F3F4F6",
+    "border": "#D8DCE2",
+    "text": "#14161B",
+    "muted": "#59606C",
+    "accent": "#C2510A",
+    "onAccent": "#FFFFFF",
+    "accentSoft": "#FCEBDD",
+    "live": "#0E9F74",
+    "rec": "#CF2C35",
+    "recSoft": "#FCE8E9",
+    "waveOn": "#C2510A",
+    "waveOff": "#C3C8D0",
+    "selectionFill": "rgba(194,81,10,0.08)"
+  }
+}

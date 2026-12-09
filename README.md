@@ -1,0 +1,46 @@
+# SoundBoard
+
+โปรแกรม Sound Board สำหรับ **Windows 11** เขียนด้วย Python (PySide6) — กดเล่นเสียงจากโฟลเดอร์, ยิงเสียงเข้าไมค์ (ผ่าน VB-CABLE), ส่งเสียงที่ได้ยินจากหูฟังเข้าไมค์, อัดเสียงไมค์/หูฟัง และตัดเสียงในตัว
+
+สเปกทั้งหมดอยู่ใน [DESIGN.md](DESIGN.md) · mockup อยู่ใน [design/](design/)
+
+## สิ่งที่ต้องมี
+- Windows 11 (64-bit)
+- **VB-CABLE** (ฟรี) จาก https://vb-audio.com/Cable/ — ติดตั้งแล้วรีสตาร์ทเครื่อง
+  ในแอปปลายทาง (Discord / Zoom / OBS / เกม) ให้เลือกไมค์เป็น `CABLE Output`
+  (ไม่มี VB-CABLE ก็ยังเล่นซาวด์ออกหูฟังและอัดเสียงได้)
+
+## รันจากซอร์ส
+```powershell
+pip install -r requirements.txt
+pip install -e .
+python -m soundboard
+```
+
+## ทดสอบ
+```powershell
+python -m pytest
+```
+
+## สร้างตัวติดตั้ง
+ต้องมี [Inno Setup 6](https://jrsoftware.org/isdl.php) (`winget install JRSoftware.InnoSetup`)
+```powershell
+powershell -ExecutionPolicy Bypass -File build\build.ps1
+```
+ผลลัพธ์: `dist\SoundBoard\SoundBoard.exe` และ `dist\SoundBoard-Setup.exe` (ติดตั้งแบบ per-user ไม่ต้องใช้สิทธิ์ admin)
+
+## การใช้งานย่อ
+| ทำอะไร | วิธี |
+|---|---|
+| เล่น / หยุดเสียง | คลิกการ์ด หรือปุ่มลัด (F1–F12 ตั้งให้อัตโนมัติ) · กดซ้ำ = หยุด |
+| หยุดทั้งหมด | ปุ่มแดงด้านล่าง หรือ `Esc` |
+| เปลี่ยนชื่อ / ตั้งปุ่มลัด / ลบ | คลิกขวาที่การ์ด |
+| เพิ่มไฟล์ | ลากไฟล์เสียงจาก Explorer มาวาง |
+| ตัดเสียง | ปุ่มกรรไกร → ลากเลือกช่วง, Space เล่น, I/O ตั้งจุด, Ctrl+ล้อเมาส์ ซูม |
+| อัดเสียง | ปุ่ม “อัดเสียงไมค์” / “อัดเสียงจากหูฟัง” (อัดพร้อมกันได้) → ไฟล์ลงโฟลเดอร์ที่เลือก |
+
+> เปิด “ส่งเสียงจากหูฟังเข้าไมค์” แล้ว โปรแกรมจะปิด “ให้ฉันได้ยินซาวด์” ให้อัตโนมัติเพื่อกันเสียงซ้ำ/เสียงวน
+> ถ้า Discord เปิด Krisp / Noise Suppression อาจกรองซาวด์ทิ้ง ควรปิด
+
+ค่าตั้งเก็บที่ `%APPDATA%\SoundBoard\config.json`
+ฟอนต์ IBM Plex Sans Thai และ JetBrains Mono ใช้สัญญาอนุญาต SIL OFL (ดู `assets/fonts/`)

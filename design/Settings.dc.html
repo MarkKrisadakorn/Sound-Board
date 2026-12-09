@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ตั้งค่าอุปกรณ์เสียง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button,select{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; box-sizing: border-box; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; background: {{t.bg}}; color: {{t.text}}; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: {{t.panel}}; border-bottom: 1px solid {{t.border}}">
+    <h1 style="margin: 0; font-size: 16px; font-weight: 600; flex: 1">ตั้งค่าอุปกรณ์เสียง</h1>
+    <button onClick="{{toggleTheme}}" aria-label="สลับธีม" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.panel2}}; color: {{t.text}}; font-size: 12px">{{themeLabel}}</button>
+    <a href="Main.dc.html" aria-label="ปิด" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid {{t.border}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </a>
+  </header>
+
+  <div style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; gap: 16px">
+      <section style="flex: 1.15; display: flex; flex-direction: column; gap: 14px; background: {{t.panel}}; border: 1px solid {{t.border}}; border-radius: 14px; padding: 16px">
+        <sc-for list="{{devices}}" as="d" hint-placeholder-count="3">
+          <label style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 600">{{d.label}}</span>
+            <span style="display: flex; gap: 8px; align-items: center">
+              <select style="flex: 1; height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.panel2}}; color: {{t.text}}; font-size: 13px"><option>{{d.value}}</option></select>
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {{t.muted}}; width: 92px"><span style="width: 8px; height: 8px; border-radius: 99px; background: {{t.live}}"></span>{{d.status}}</span>
+            </span>
+            <span style="font-size: 12px; color: {{t.muted}}">{{d.hint}}</span>
+          </label>
+        </sc-for>
+      </section>
+
+      <section style="flex: 1; background: {{t.accentSoft}}; border: 1px solid {{t.accent}}; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600">ยิงเสียงเข้าไมค์ทำงานยังไง</h2>
+        <ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px">
+          <li>ตัวติดตั้งจะติดตั้ง <strong>VB-CABLE</strong> (ไมค์เสมือน) ให้ ถ้ายังไม่มี</li>
+          <li>โปรแกรมผสม <strong>ไมค์จริง + ซาวด์ + เสียงจากหูฟัง</strong> แล้วส่งออกไปที่ <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">CABLE Input</span></li>
+          <li>ใน Discord / Zoom / OBS / เกม ให้เลือกไมค์เป็น <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">CABLE Output</span></li>
+        </ol>
+        <button onClick="{{test}}" style="margin-top: auto; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 13px; font-weight: 600">{{testLabel}}</button>
+      </section>
+    </div>
+
+    <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; background: {{t.panel}}; border: 1px solid {{t.border}}; border-radius: 14px; padding: 16px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">รูปแบบไฟล์ที่อัด
+        <select style="height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.panel2}}; color: {{t.text}}; font-size: 13px; font-weight: 400"><option>WAV · 48 kHz · 16-bit</option><option>MP3 · 192 kbps</option><option>OGG</option></select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">เล่นซ้อนกันได้สูงสุด
+        <select style="height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.panel2}}; color: {{t.text}}; font-size: 13px; font-weight: 400"><option>หลายเสียงพร้อมกัน</option><option>ทีละเสียง (ตัดเสียงเก่า)</option></select>
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+          <label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked="{{o.on}}" style="width: 16px; height: 16px; accent-color: {{t.accent}}">{{o.label}}</label>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; background: {{t.panel}}; border-top: 1px solid {{t.border}}">
+    <a href="Main.dc.html" style="height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid {{t.border}}; display: flex; align-items: center; font-size: 13px">ยกเลิก</a>
+    <a href="Main.dc.html" style="height: 40px; padding: 0 18px; border-radius: 10px; background: {{t.accent}}; color: {{t.onAccent}}; display: flex; align-items: center; font-size: 13px; font-weight: 600">บันทึก</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { dark: null, tested: false }; }
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.dark ?? true);
+    const t = dark ? {
+      bg: '#101216', panel: '#181B21', panel2: '#22262E', border: '#2D323C', text: '#F1F2F4', muted: '#9BA2AE',
+      accent: '#FF8A3D', onAccent: '#1C0E02', accentSoft: '#2A1E16', live: '#2FD4A3'
+    } : {
+      bg: '#EDEFF2', panel: '#FFFFFF', panel2: '#F3F4F6', border: '#D8DCE2', text: '#14161B', muted: '#59606C',
+      accent: '#C2510A', onAccent: '#FFFFFF', accentSoft: '#FDF1E7', live: '#0E9F74'
+    };
+    const devices = [
+      { label: 'ไมค์จริง (เสียงพูดของเรา)', value: 'Microphone (Realtek High Definition Audio)', status: 'พร้อม', hint: 'ใช้ตอน “อัดเสียงไมค์” และผสมเข้า Virtual Mic' },
+      { label: 'หูฟัง / ลำโพง (สิ่งที่เราได้ยิน)', value: 'Headphones (USB Audio Device)', status: 'พร้อม', hint: 'ใช้ฟังซาวด์ และเป็นแหล่งเสียงสำหรับ loopback' },
+      { label: 'ไมค์เสมือน (ปลายทางส่งเสียง)', value: 'CABLE Input (VB-Audio Virtual Cable)', status: 'เชื่อมต่อ', hint: 'ทุกอย่างที่ “ยิงเข้าไมค์” จะออกทางนี้' }
+    ];
+    const opts = [
+      { label: 'ปุ่มลัดทำงานแม้โปรแกรมไม่อยู่หน้าสุด', on: true },
+      { label: 'เปิดพร้อม Windows', on: false },
+      { label: 'ปิดแล้วย่อไปที่ System Tray', on: true }
+    ];
+    return {
+      t, devices, opts, themeLabel: dark ? 'Dark' : 'Light',
+      testLabel: this.state.tested ? 'กำลังเล่นเสียงทดสอบ…' : 'ทดสอบเสียงเข้าไมค์',
+      test: () => this.setState({ tested: !this.state.tested }),
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>
